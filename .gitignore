@@ -28,3 +28,6 @@ venv/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Exécutions locales du notebook
+notebooks/work/
