@@ -1,0 +1,30 @@
+# Données et sorties volumineuses / sous licence CC BY-NC-ND (ne pas versionner)
+results/
+data/
+*.wav
+*.mp3
+*.mp4
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+checkpoint-*/
+runs/
+
+# Identifiants
+kaggle.json
+.env
+*.token
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Éditeur / système
+.vscode/
+.DS_Store
+Thumbs.db
