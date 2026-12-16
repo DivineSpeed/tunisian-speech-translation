@@ -26,39 +26,38 @@ Les notebooks remis sont les **versions exécutées** : toutes les sorties (tabl
 2. **Notebook 02** ensuite : il réutilise tels quels l'audio, les découpages, les transcriptions produites par l'ASR et le modèle ASR fine-tuné du notebook 01 (rien n'est refait).
 3. **Notebooks 03 et 04** : **[à compléter]**.
 
-## 3. Environnement et dépendances
+Chaque notebook est décrit dans sa propre section ci-dessous : environnement et dépendances, données, reproduction, principaux résultats.
 
-Les deux notebooks principaux ont été exécutés sur **Kaggle** (GPU NVIDIA T4) ; ils peuvent aussi s'exécuter sur Google Colab ou une machine locale disposant d'un GPU d'au moins 16 Go.
+## 3. Notebook 01 — Reconnaissance automatique de la parole (Partie A)
 
-| | Notebook 01 | Notebook 02 |
-|---|---|---|
-| GPU | 1 × T4 (16 Go) minimum | 2 × T4 (un seul sert aux entraînements ; les deux servent au LLM du §10.4) |
-| Internet | requis (annotations, audio, modèles) | requis (modèles pré-entraînés) |
-| Paquets installés par le notebook | `transformers`, `accelerate`, `jiwer`, `soundfile`, `librosa`, `yt-dlp`, `peft`, `huggingface_hub`, `arabic-reshaper`, `python-bidi`, `tensorboard`, `seaborn`, `scipy` | `sacrebleu`, `jiwer`, `unbabel-comet` (version 2.3.1, depuis GitHub, commit figé : la version 2.2.7 de PyPI exige `transformers` < 5) |
-| Fournis par l'image Kaggle | PyTorch, pandas, numpy, matplotlib | Python 3.13, PyTorch 2.11 (CUDA 13), `transformers` 5.20.2, pandas, numpy, matplotlib, seaborn |
-| Outil système | `ffmpeg` (conversion audio) | — |
+**[à compléter par son auteur]**
 
-Le notebook 02 a besoin de `transformers` ≥ 5 : le modèle ASR du notebook 01 a été enregistré avec `transformers` 5.x.
+## 4. Notebook 02 — Traduction de la parole (Partie B)
 
-## 4. Données et fichiers volumineux (non inclus)
+### 4.1 Environnement et dépendances
+
+Exécuté sur **Kaggle** ; il peut aussi s'exécuter sur Google Colab ou une machine locale disposant d'un GPU d'au moins 16 Go.
+
+| | |
+|---|---|
+| GPU | 2 × T4 (un seul sert aux entraînements ; les deux servent au LLM du §10.4) |
+| Internet | requis (modèles pré-entraînés, annotations) |
+| Paquets installés par le notebook | `sacrebleu`, `jiwer`, `unbabel-comet` (version 2.3.1, depuis GitHub, commit figé : la version 2.2.7 de PyPI exige `transformers` < 5) |
+| Fournis par l'image Kaggle | Python 3.13, PyTorch 2.11 (CUDA 13), `transformers` 5.20.2, pandas, numpy, matplotlib, seaborn |
+
+Le notebook a besoin de `transformers` ≥ 5 : le modèle ASR du notebook 01 a été enregistré avec `transformers` 5.x.
+
+### 4.2 Données et fichiers volumineux (non inclus)
 
 Conformément aux consignes, **l'audio et les poids des modèles ne sont pas inclus** dans ce dossier.
 
-- **Annotations** (transcriptions et traductions anglaises) : téléchargées automatiquement depuis le dépôt Hugging Face [`fbougares/TEDxTN`](https://huggingface.co/datasets/fbougares/TEDxTN) (fichiers `train/dev/test.csv` et `*.en.csv`).
-- **Audio** : TEDxTN ne fournit que les liens des vidéos. Le notebook 01 (§5) télécharge les 108 conférences (YouTube, Facebook) avec `yt-dlp`, les convertit en WAV 16 kHz mono avec `ffmpeg` et vérifie leur alignement avec les annotations. Si le téléchargement automatique échoue, les fichiers `<audio_filename>.wav` peuvent être déposés à la main dans le dossier audio.
-- **Sorties du notebook 01** (audio converti, découpages finaux, transcriptions de l'ASR, modèle ASR fine-tuné `whisper_ft_lr1e-5/best`) : disponibles comme sortie du notebook Kaggle de la Partie A **[à compléter : lien ou procédure d'accès]**.
+- **Traductions anglaises** : téléchargées automatiquement depuis [`fbougares/TEDxTN`](https://huggingface.co/datasets/fbougares/TEDxTN) (fichiers `*.en.csv`), puis jointes aux découpages du notebook 01.
+- **Audio, découpages, transcriptions de l'ASR, modèle ASR fine-tuné** : repris de la sortie du notebook 01 (section 3).
 - **Sorties du notebook 02** (prédictions, modèles fine-tunés D1, D2, C1, C1-gen, tableaux et figures) : dans la sortie du notebook Kaggle de la Partie B, dossier `partB_outputs/` (`preds/`, `models/`, `rapport/`) ; accès sur demande (notebook privé).
 - **Licence** : le corpus est sous licence **CC BY-NC-ND 4.0** (usage non commercial, pas de redistribution de versions modifiées). Les modèles entraînés sur ce corpus ne sont donc pas publiés.
 
-## 5. Reproduire les expériences
+### 4.3 Reproduire les expériences
 
-### Notebook 01 (Partie A)
-1. Activer le GPU et Internet.
-2. Premier passage conseillé avec `FAST_DEV = True` (quelques conférences, quelques dizaines de pas) pour valider le pipeline, puis `FAST_DEV = False`.
-3. Les indicateurs `RUN_SECOND_CONFIG`, `RUN_AUGMENTATION` et `RUN_MMS_BASELINE` activent des expériences optionnelles, désactivées dans l'exécution remise.
-4. Durée indicative : environ 9 h sur un T4 (dont ≈ 8 h 45 d'entraînement). **[à compléter / corriger par l'auteur]**
-
-### Notebook 02 (Partie B)
 1. **Entrées à attacher** : la sortie du notebook 01 (obligatoire) et, pour reprendre des résultats déjà calculés, la sortie d'une exécution précédente du notebook 02. Hors Kaggle, placer ces sorties dans `./input` ou indiquer leur emplacement dans la variable d'environnement `PARTB_INPUT_DIR`.
 2. **Exécution par étapes** : chaque calcul lourd est une étape réglée dans `CFG["STAGES"]` : `"auto"` (charge le résultat s'il existe, sinon le calcule), `"force"` (recalcule) ou `"skip"` (ignore). Chaque étape enregistre son résultat dans `partB_outputs/`, ce qui permet de répartir les calculs sur plusieurs exécutions (limite de 12 h par session Kaggle) puis de tout régénérer dans une exécution finale qui ne fait que charger les résultats.
 3. Premier passage conseillé avec `FAST_DEV = True` (40 segments par ensemble, quelques pas d'entraînement).
@@ -75,19 +74,26 @@ Conformément aux consignes, **l'audio et les poids des modèles ne sont pas inc
 | COMET (13 systèmes, puis les 4 systèmes C2) | ≈ 5 min, puis ≈ 2 min |
 | Exécution finale (tout chargé, rien recalculé) | ≈ 5 à 10 min |
 
-## 6. Principaux résultats
+### 4.4 Principaux résultats (test, 839 segments)
 
-| Partie | Système | Résultat sur le test |
-|---|---|---|
-| A (ASR) | Whisper-small fine-tuné, *beam search* 5 | WER 35,9 % (zéro-shot : 114,2 %) **[à confirmer par l'auteur]** |
-| B (directe) | Whisper-small fine-tuné pour la traduction (D1) | BLEU 19,97 · chrF 47,0 · COMET 66,4 |
-| B (cascade) | ASR fine-tuné → NLLB-600M fine-tuné (C1) | BLEU 23,39 · chrF 49,8 · COMET 67,4 |
-| B (oracle) | transcription de référence → NLLB-600M fine-tuné | BLEU 32,54 · chrF 58,8 · COMET 76,4 |
-| B (LLM) | ASR fine-tuné → Jais-2-8B, sans entraînement (zéro-shot / *few-shot*) | BLEU 15,35 / 13,58 · chrF 44,0 / 37,5 · COMET 65,2 / 62,3 |
+| Approche | Système | BLEU | chrF | COMET |
+|---|---|---:|---:|---:|
+| directe | Whisper-small fine-tuné pour la traduction (D1) | 19,97 | 47,0 | 66,4 |
+| cascade | ASR fine-tuné → NLLB-600M fine-tuné (C1) | 23,39 | 49,8 | 67,4 |
+| cascade (LLM) | ASR fine-tuné → Jais-2-8B, sans entraînement : zéro-shot / *few-shot* | 15,35 / 13,58 | 44,0 / 37,5 | 65,2 / 62,3 |
+| oracle | transcription de référence → NLLB-600M fine-tuné | 32,54 | 58,8 | 76,4 |
 
-Partie B : BLEU sensible à la casse et sans ponctuation, comme dans l'article ; COMET (`wmt22-comet-da`) × 100. Article de référence (Whisper-small fine-tuné, traduction directe) : 18,53 BLEU sur le test.
+BLEU sensible à la casse et sans ponctuation, comme dans l'article (Whisper-small fine-tuné : 18,53 sur le test) ; COMET (`wmt22-comet-da`) × 100.
 
-En résumé, pour la Partie B : la cascade adaptée bat l'approche directe adaptée (même Whisper-small) sur les trois métriques, mais l'écart est faible en COMET ; les erreurs de l'ASR restent le principal facteur limitant (l'oracle gagne ≈ 9 points de chrF et de COMET). Détails, verdicts des hypothèses et limites : notebook 02, résumé exécutif et §13.
+La cascade adaptée bat l'approche directe adaptée (même Whisper-small) sur les trois métriques, mais l'écart est faible en COMET ; les erreurs de l'ASR restent le principal facteur limitant (l'oracle gagne ≈ 9 points de chrF et de COMET). Détails, verdicts des hypothèses et limites : résumé exécutif et §13 du notebook.
+
+## 5. Notebook 03 — Normalisation du dialecte tunisien (extension 1)
+
+**[à compléter par ses auteurs]**
+
+## 6. Notebook 04 — Identification des variantes dialectales (extension 2)
+
+**[à compléter par ses auteurs]**
 
 ## 7. Références
 
