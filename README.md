@@ -71,13 +71,11 @@ Conformément aux consignes, **l'audio et les poids des modèles ne sont pas inc
 | D1 / D2 (fine-tuning de Whisper-small + décodage) | ≈ 3 h / 2 h 30 |
 | C0-gen, C0 (traduction zéro-shot) | ≈ 3 / 8 min |
 | C1-gen / C1 (fine-tuning d'opus-mt / de NLLB + traduction) | ≈ 45 min / 1 h 40 |
-| C2 (Jais-2-8B, *few-shot* / zéro-shot, test complet) | ≈ 2 h 45 / [à compléter] |
+| C2 (Jais-2-8B, *few-shot* / zéro-shot, test complet) | ≈ 2 h 45 / 1 h 20 |
 | COMET (13 systèmes, puis les 4 systèmes C2) | ≈ 5 min, puis ≈ 2 min |
 | Exécution finale (tout chargé, rien recalculé) | ≈ 5 à 10 min |
 
 ## 6. Principaux résultats
-
-**[à compléter après l'exécution finale]**
 
 | Partie | Système | Résultat sur le test |
 |---|---|---|
@@ -85,9 +83,11 @@ Conformément aux consignes, **l'audio et les poids des modèles ne sont pas inc
 | B (directe) | Whisper-small fine-tuné pour la traduction (D1) | BLEU 19,97 · chrF 47,0 · COMET 66,4 |
 | B (cascade) | ASR fine-tuné → NLLB-600M fine-tuné (C1) | BLEU 23,39 · chrF 49,8 · COMET 67,4 |
 | B (oracle) | transcription de référence → NLLB-600M fine-tuné | BLEU 32,54 · chrF 58,8 · COMET 76,4 |
-| B (LLM) | ASR fine-tuné → Jais-2-8B (*few-shot* / zéro-shot) | [à compléter] |
+| B (LLM) | ASR fine-tuné → Jais-2-8B, sans entraînement (zéro-shot / *few-shot*) | BLEU 15,35 / 13,58 · chrF 44,0 / 37,5 · COMET 65,2 / 62,3 |
 
-Article de référence (Whisper-small fine-tuné, traduction directe) : 18,53 BLEU sur le test.
+Partie B : BLEU sensible à la casse et sans ponctuation, comme dans l'article ; COMET (`wmt22-comet-da`) × 100. Article de référence (Whisper-small fine-tuné, traduction directe) : 18,53 BLEU sur le test.
+
+En résumé, pour la Partie B : la cascade adaptée bat l'approche directe adaptée (même Whisper-small) sur les trois métriques, mais l'écart est faible en COMET ; les erreurs de l'ASR restent le principal facteur limitant (l'oracle gagne ≈ 9 points de chrF et de COMET). Détails, verdicts des hypothèses et limites : notebook 02, résumé exécutif et §13.
 
 ## 7. Références
 
