@@ -1,0 +1,11 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-multipart>=0.0.12
+torch>=2.2
+transformers>=4.45,<6
+safetensors>=0.4
+tokenizers>=0.20
+soundfile>=0.12
+scipy>=1.11
+numpy>=1.26
+pydub>=0.25
