@@ -64,6 +64,8 @@ class TunisianWhisperASR:
         self,
         audio: np.ndarray,
         duration_seconds: float,
+        num_beams: int = 1,
+        max_new_tokens: int = 225,
     ) -> TranscriptionResult:
         inputs = self.processor(
             audio,
@@ -81,7 +83,8 @@ class TunisianWhisperASR:
                 attention_mask=attention_mask,
                 language="arabic",
                 task="transcribe",
-                max_new_tokens=225,
+                num_beams=num_beams,
+                max_new_tokens=max_new_tokens,
             )
         inference_seconds = time.perf_counter() - started_at
         text = self.processor.batch_decode(
