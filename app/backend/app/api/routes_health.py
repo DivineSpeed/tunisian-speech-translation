@@ -13,4 +13,5 @@ def health() -> HealthResponse:
         status="ok",
         model_loaded=model_registry.is_asr_loaded,
         device=model_registry.device,
+        models=model_registry.loaded_models,
     )
