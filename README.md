@@ -92,7 +92,7 @@ It also runs without a GPU: the 2.5-second recording in the demo took 7 seconds 
 
 ## Team
 
-Built by Khalifa Ben Hassine and Mohamed Said Chbinou.
+Built by [Mohamed Said Chbinou](https://github.com/DivineSpeed) and [Khalifa Ben Hassine](https://github.com/KhalifaBh03).
 
 ## References
 
